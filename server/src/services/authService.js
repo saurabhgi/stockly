@@ -182,7 +182,7 @@ export const authService = {
       }
     })
 
-    if (!tokenData){
+    if (!tokenData) {
       throw new ValidationError("Invalid token")
     }
 
@@ -194,12 +194,12 @@ export const authService = {
     return { success: true, message: 'Token is valid' };
   },
 
-  async resetPassword(token, password){
-    if(!token || !password){
+  async resetPassword(token, password) {
+    if (!token || !password) {
       throw new ValidationError("Missing mandatory fields")
     }
 
-    if(password.length < 8){
+    if (password.length < 8) {
       throw new ValidationError("Password policy not matched")
     }
 
@@ -210,11 +210,11 @@ export const authService = {
       }
     });
 
-    if(!tokenData){
+    if (!tokenData) {
       throw new ValidationError("Token does not exist or expired")
     }
 
-    if(tokenData.expiresAt < new Date()){
+    if (tokenData.expiresAt < new Date()) {
       throw new ValidationError("Token does not exist or expired")
     }
 
@@ -232,5 +232,20 @@ export const authService = {
     });
 
     return { success: true, message: 'Password has been reset successfully' };
+  },
+
+  async updateProfile(firstName, lastName, userId) {
+    //catch error if db query throws it and mask it with internal server error.
+    try{
+      await prisma.user.update({
+        where: {
+          id: userId
+        },
+        data: { firstName, lastName }
+      })
+    }catch(e){
+      throw new AppError()
+    }
+    return { success: true, message: 'Profile updated successfully' };
   }
 };

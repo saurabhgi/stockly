@@ -1,6 +1,6 @@
 # Authentication Module
 
-This document captures the current state of the authentication stack implemented inside `server/src`. Logout token revocation and profile updates are not yet part of this scope.
+This document captures the current state of the authentication stack implemented inside `server/src`. Logout token revocation is still pending; the remaining flows listed below are implemented.
 
 ## Overview
 
@@ -10,6 +10,7 @@ This document captures the current state of the authentication stack implemented
   - Email/password login
   - Authenticated `GET /me`
   - Password reset (request, verify token, reset)
+  - Profile update (first/last name)
 - **JWT**: Signed with `config.jwt.secret` (mirrors `process.env.JWT_SECRET`) and expires per `config.jwt.expire`. Payload currently stores `userId`, `tenantId`, `email`, `role`.
 
 ## Data Model Summary
@@ -40,7 +41,7 @@ Refer to `server/src/database/prisma/schema.prisma` for the authoritative schema
 |--------|------|------------|-------------|--------|
 | `GET` | `/api/auth/me` | `authController.getMe` | Returns current user plus tenant info | ✅ |
 | `POST` | `/api/auth/logout` | `authController.logout` | Placeholder; no token revocation yet | 🚧 |
-| `PUT` | `/api/auth/update-profile` | `authController.updateProfile` | Placeholder; not implemented | 🚧 |
+| `PUT` | `/api/auth/update-profile` | `authController.updateProfile` | Updates first/last name for authenticated user | ✅ |
 
 ## Core Flows
 
@@ -80,6 +81,12 @@ Refer to `server/src/database/prisma/schema.prisma` for the authoritative schema
 
 Email dispatch is stubbed out (`emailService.sendPasswordResetEmail`) for now.
 
+### Update Profile
+
+1. `authController.updateProfile` accepts `firstName` and `lastName` from the request body.
+2. `authService.updateProfile` persists the changes via `prisma.user.update({ where: { id: req.user.userId }, data: { firstName, lastName } })`.
+3. Service wraps Prisma errors and returns `{ success: true, message: 'Profile updated successfully' }`; controller logs the event and forwards the response.
+
 ## Environment & Config
 
 - `config.jwt.secret` / `process.env.JWT_SECRET`: signing key (must be consistent across server instances).
@@ -89,7 +96,7 @@ Email dispatch is stubbed out (`emailService.sendPasswordResetEmail`) for now.
 ## Known Gaps / Next Steps
 
 - Implement logout semantics (token blacklist, short-lived access + refresh tokens, or simply client-side token drop with audit logging).
-- Build profile update endpoint leveraging Prisma update and validation.
+- Harden profile update validation (e.g., optional fields, stricter input sanitization, audit trail).
 - Add role-based guards where necessary using the existing `authorize` helper.
 - Integrate real email delivery for password reset notifications.
 

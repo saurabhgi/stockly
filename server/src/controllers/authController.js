@@ -105,9 +105,10 @@ export const authController = {
   updateProfile: async (req, res, next) => {
     try {
       const { firstName, lastName } = req.body;
-      // TODO: Implement profile update logic
+      const updateProfileResult = await authService.updateProfile(firstName,lastName,req.user.userId)
+
       logger.info(`Profile updated for user: ${req.user.email}`);
-      res.json({ message: 'Profile updated successfully' });
+      res.json(updateProfileResult);
     } catch (error) {
       logger.error('Update profile error:', error);
       next(error);
