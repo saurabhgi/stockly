@@ -1,0 +1,39 @@
+{
+  "name": "inventory-management-server",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "migrate": "prisma migrate dev --schema=src/database/prisma/schema.prisma",
+    "migrate:deploy": "prisma migrate deploy --schema=src/database/prisma/schema.prisma",
+    "studio": "prisma studio --schema=src/database/prisma/schema.prisma",
+    "seed": "node src/database/seeders/seed.js",
+    "db:reset": "prisma migrate reset --force --schema=src/database/prisma/schema.prisma",
+    "db:generate": "prisma generate --schema=src/database/prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.7.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^7.0.9",
+    "redis": "^4.6.11",
+    "stripe": "^14.9.0",
+    "uuid": "^9.0.1",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2",
+    "prisma": "^5.7.0",
+    "supertest": "^6.3.3"
+  }
+}
